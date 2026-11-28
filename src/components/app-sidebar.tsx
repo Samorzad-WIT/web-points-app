@@ -6,6 +6,7 @@ import {
   ChartPie,
   ChevronDown,
   ClipboardList,
+  Crown,
   FileText,
   History,
   Home,
@@ -20,6 +21,7 @@ import type { StaticImageData } from "next/image";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { title } from "process";
 
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import {
@@ -53,6 +55,7 @@ const userNavItems = [
   { title: "Dashboard", url: "/dashboard", icon: Home },
   { title: "Zgłoś punkty", url: "/dashboard/request", icon: Send },
   { title: "Moje zgłoszenia", url: "/dashboard/requests", icon: FileText },
+  { title: "Hall of fame", url: "/dashboard/hall-of-fame", icon: Crown },
   { title: "Historia punktów", url: "/dashboard/history", icon: History },
   { title: "Ranking", url: "/dashboard/ranking", icon: Trophy },
   { title: "Ustawienia", url: "/dashboard/settings", icon: Settings },
