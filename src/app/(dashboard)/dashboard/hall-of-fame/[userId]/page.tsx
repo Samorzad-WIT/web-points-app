@@ -44,14 +44,14 @@ export default async function UserDetailsPage({ params }: PageProps) {
       <div className="flex items-center justify-between">
         <DashboardHeader
           heading={user.name}
-          text="Szczegóły użytkownika i historia punktów"
+          text="Lista wszystkich aktywności tego użytkownika w systemie"
           icon={UserIcon}
         />
       </div>
 
       <Card>
         <CardHeader>
-          <CardTitle>Historia punktów</CardTitle>
+          <CardTitle>Historia aktywności</CardTitle>
           <CardDescription>
             Historia wszystkich punktów przyznanych temu użytkownikowi
           </CardDescription>

@@ -29,7 +29,7 @@ export default async function UsersPage() {
   const activityCounts = await prisma.pointAssignment.groupBy({
     by: ["userId"],
     orderBy: {
-      ["userId"]: "asc",
+      userId: "asc",
     },
     _count: { id: true },
   });

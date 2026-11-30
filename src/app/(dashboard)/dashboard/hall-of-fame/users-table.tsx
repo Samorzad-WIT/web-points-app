@@ -4,73 +4,19 @@ import type { ColumnDef } from "@tanstack/react-table";
 import { format } from "date-fns";
 import { pl } from "date-fns/locale";
 import Link from "next/link";
-import { useState } from "react";
-import { toast } from "sonner";
 
-import { deleteUser, updateUserRole } from "@/actions/users";
 import { DataTable } from "@/components/data-table";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import type { User } from "@/types";
 
+type HallOfFameUser = User & { activityCount: number };
+
 interface UsersTableProps {
-  users: User[];
+  users: HallOfFameUser[];
 }
 
 export function UsersTable({ users }: UsersTableProps) {
-  const [isLoading, setIsLoading] = useState<string | null>(null);
-  const [userToDelete, setUserToDelete] = useState<User | null>(null);
-
-  const handleRoleChange = async (
-    userId: string,
-    newRole: "user" | "moderator" | "admin",
-  ) => {
-    setIsLoading(userId);
-    try {
-      const result = await updateUserRole(userId, newRole);
-      if (result.error === undefined) {
-        toast.success("Rola użytkownika została zaktualizowana");
-      } else {
-        toast.error(result.error);
-      }
-    } catch {
-      toast.error("Wystąpił błąd");
-    } finally {
-      setIsLoading(null);
-    }
-  };
-
-  const handleDeleteUser = async () => {
-    if (userToDelete === null) {
-      return;
-    }
-
-    setIsLoading(userToDelete.id);
-    try {
-      const result = await deleteUser(userToDelete.id);
-      if (result.error === undefined) {
-        toast.success("Użytkownik został usunięty");
-      } else {
-        toast.error(result.error);
-      }
-    } catch {
-      toast.error("Wystąpił błąd");
-    } finally {
-      setIsLoading(null);
-      setUserToDelete(null);
-    }
-  };
-
-  const columns: ColumnDef<User>[] = [
+  const columns: ColumnDef<HallOfFameUser>[] = [
     {
       accessorKey: "name",
       header: "Użytkownik",
@@ -104,17 +50,17 @@ export function UsersTable({ users }: UsersTableProps) {
     },
     {
       accessorKey: "activityCount",
-      header: "Liczba aktywności",
+      header: () => <div className="text-center">Liczba aktywności</div>,
       cell: ({ row }) => {
-        return <div>{row.original.activityCount}</div>;
+        return <div className="text-center">{row.original.activityCount}</div>;
       },
     },
     {
       accessorKey: "createdAt",
-      header: "Dołączył",
+      header: () => <div className="text-center">Dołączył</div>,
       cell: ({ row }) => {
         return (
-          <div className="text-muted-foreground text-sm">
+          <div className="text-muted-foreground text-center text-sm">
             {format(row.getValue("createdAt"), "d MMM yyyy", { locale: pl })}
           </div>
         );
@@ -123,13 +69,11 @@ export function UsersTable({ users }: UsersTableProps) {
   ];
 
   return (
-    <>
-      <DataTable
-        columns={columns}
-        data={users}
-        searchKey="name"
-        searchPlaceholder="Szukaj użytkownika..."
-      />
-    </>
+    <DataTable
+      columns={columns}
+      data={users}
+      searchKey="name"
+      searchPlaceholder="Szukaj użytkownika..."
+    />
   );
 }
