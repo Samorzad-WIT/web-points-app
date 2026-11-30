@@ -94,10 +94,12 @@ const handleSignOut = async () => {
 
 interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
   pendingRequestsCount?: number;
+  myPointRequestsCount?: number;
 }
 
 export function AppSidebar({
   pendingRequestsCount = 0,
+  myPointRequestsCount = 0,
   ...props
 }: AppSidebarProps) {
   const pathname = usePathname();
@@ -172,9 +174,13 @@ export function AppSidebar({
             <SidebarGroupContent>
               <SidebarMenu>
                 {moderatorNavItems.map((item) => {
+                  const numberOfRequests = Math.max(
+                    0,
+                    pendingRequestsCount - myPointRequestsCount,
+                  );
                   const isRequestsItem =
                     "badgeKey" in item && item.badgeKey === "pendingRequests";
-                  const hasPending = isRequestsItem && pendingRequestsCount > 0;
+                  const hasPending = isRequestsItem && numberOfRequests > 0;
 
                   return (
                     <SidebarMenuItem key={item.title}>
@@ -211,7 +217,9 @@ export function AppSidebar({
                         >
                           {pendingRequestsCount > 99
                             ? "99+"
-                            : pendingRequestsCount}
+                            : numberOfRequests > 0
+                              ? numberOfRequests
+                              : null}
                         </SidebarMenuBadge>
                       ) : null}
                     </SidebarMenuItem>

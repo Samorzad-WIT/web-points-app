@@ -219,6 +219,20 @@ export async function rejectPointRequest(
   return { success: true };
 }
 
+export async function getMyPendingPointRequestsCount() {
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  });
+
+  if (session === null) {
+    return 0;
+  }
+
+  return prisma.pointRequest.count({
+    where: { userId: session.user.id, status: "PENDING" },
+  });
+}
+
 export async function getPendingPointRequestsCount(role?: string | null) {
   let userRole = role;
 

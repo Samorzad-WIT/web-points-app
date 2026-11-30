@@ -1,7 +1,10 @@
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
-import { getPendingPointRequestsCount } from "@/actions/point-requests";
+import {
+  getMyPendingPointRequestsCount,
+  getPendingPointRequestsCount,
+} from "@/actions/point-requests";
 import { getTerms } from "@/actions/terms";
 import { AppSidebar } from "@/components/app-sidebar";
 import { HistoricTermBanner } from "@/components/historic-term-banner";
@@ -36,10 +39,12 @@ export default async function DashboardLayout({
     redirect("/login");
   }
 
-  const [{ terms: termsData }, pendingRequestsCount] = await Promise.all([
-    getTerms(),
-    getPendingPointRequestsCount(session.user.role),
-  ]);
+  const [{ terms: termsData }, pendingRequestsCount, myPendingRequestsCount] =
+    await Promise.all([
+      getTerms(),
+      getPendingPointRequestsCount(session.user.role),
+      getMyPendingPointRequestsCount(),
+    ]);
 
   const initialTerms: Term[] = termsData.map((t) => ({
     id: t.id,
@@ -52,7 +57,10 @@ export default async function DashboardLayout({
   return (
     <TermProvider initialTerms={initialTerms}>
       <SidebarProvider>
-        <AppSidebar pendingRequestsCount={pendingRequestsCount} />
+        <AppSidebar
+          pendingRequestsCount={pendingRequestsCount}
+          myPointRequestsCount={myPendingRequestsCount}
+        />
         <SidebarInset>
           <header className="flex h-16 items-center justify-between gap-2 border-b px-4">
             <div className="flex items-center gap-2">
