@@ -212,10 +212,10 @@ export function AppSidebar({
                             "min-w-5 rounded-full px-1.5",
                             hasPending
                               ? "bg-destructive font-semibold text-white"
-                              : "bg-muted text-muted-foreground font-medium",
+                              : null,
                           )}
                         >
-                          {pendingRequestsCount > 99
+                          {numberOfRequests > 99
                             ? "99+"
                             : numberOfRequests > 0
                               ? numberOfRequests
