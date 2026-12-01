@@ -6,6 +6,7 @@ import {
   ChartPie,
   ChevronDown,
   ClipboardList,
+  Crown,
   FileText,
   History,
   Home,
@@ -53,6 +54,7 @@ const userNavItems = [
   { title: "Dashboard", url: "/dashboard", icon: Home },
   { title: "Zgłoś punkty", url: "/dashboard/request", icon: Send },
   { title: "Moje zgłoszenia", url: "/dashboard/requests", icon: FileText },
+  { title: "Hall of fame", url: "/dashboard/hall-of-fame", icon: Crown },
   { title: "Historia punktów", url: "/dashboard/history", icon: History },
   { title: "Ranking", url: "/dashboard/ranking", icon: Trophy },
   { title: "Ustawienia", url: "/dashboard/settings", icon: Settings },
@@ -145,7 +147,11 @@ export function AppSidebar({
               {userNavItems.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton
-                    isActive={pathname === item.url}
+                    isActive={
+                      pathname === item.url ||
+                      (item.url !== "/dashboard" &&
+                        pathname.startsWith(`${item.url}/`))
+                    }
                     render={
                       <Link
                         href={item.url}
