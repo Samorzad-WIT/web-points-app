@@ -147,7 +147,11 @@ export function AppSidebar({
               {userNavItems.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton
-                    isActive={pathname === item.url}
+                    isActive={
+                      pathname === item.url ||
+                      (item.url !== "/dashboard" &&
+                        pathname.startsWith(`${item.url}/`))
+                    }
                     render={
                       <Link
                         href={item.url}

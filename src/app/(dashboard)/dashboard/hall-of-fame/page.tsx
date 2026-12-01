@@ -1,8 +1,7 @@
-import { Users } from "lucide-react";
+import { Crown } from "lucide-react";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
-import { getUsers } from "@/actions/users";
 import { DashboardHeader } from "@/components/dashboard-header";
 import {
   Card,
@@ -16,52 +15,87 @@ import { prisma } from "@/lib/prisma";
 
 import { UsersTable } from "./users-table";
 
-export default async function UsersPage() {
+interface PageProps {
+  searchParams: Promise<{ termId?: string }>;
+}
+
+export default async function HallOfFamePage({ searchParams }: PageProps) {
+  const { termId } = await searchParams;
+
   const session = await auth.api.getSession({
     headers: await headers(),
   });
 
-  if (session?.user.role !== "admin" && session?.user.role !== "moderator") {
-    redirect("/dashboard");
+  if (session === null) {
+    redirect("/login");
   }
 
-  const { users } = await getUsers();
-  const activityCounts = await prisma.pointAssignment.groupBy({
-    by: ["userId"],
-    orderBy: {
-      userId: "asc",
-    },
-    _count: { id: true },
-  });
-  const statsMap = new Map(
-    activityCounts.map((agg) => [
-      agg.userId,
-      {
-        activityCount: agg._count.id,
-      },
-    ]),
-  );
+  let effectiveTermId = termId;
+  if (effectiveTermId === undefined || effectiveTermId === "") {
+    const activeTerm = await prisma.term.findFirst({
+      where: { isActive: true },
+    });
 
-  const usersWithStats = users.map((user) => ({
-    ...user,
-    activityCount: statsMap.get(user.id)?.activityCount ?? 0,
-  }));
+    if (activeTerm === null) {
+      const latestTerm = await prisma.term.findFirst({
+        orderBy: { startDate: "desc" },
+      });
+      effectiveTermId = latestTerm?.id;
+    } else {
+      effectiveTermId = activeTerm.id;
+    }
+  }
+
+  const termFilter =
+    effectiveTermId === undefined ? undefined : { termId: effectiveTermId };
+
+  const [usersData, activityCounts] = await Promise.all([
+    prisma.user.findMany({
+      select: {
+        id: true,
+        name: true,
+        image: true,
+        createdAt: true,
+      },
+    }),
+    prisma.pointAssignment.groupBy({
+      by: ["userId"],
+      where: termFilter,
+      _count: { id: true },
+    }),
+  ]);
+
+  const activityCountMap = new Map<string, number>();
+  for (const agg of activityCounts) {
+    activityCountMap.set(agg.userId, agg._count.id);
+  }
+
+  const usersWithStats = usersData
+    .map((user) => ({
+      ...user,
+      activityCount: activityCountMap.get(user.id) ?? 0,
+    }))
+    .toSorted(
+      (a, b) =>
+        b.activityCount - a.activityCount || a.name.localeCompare(b.name, "pl"),
+    );
+
   return (
     <div className="space-y-6">
       <DashboardHeader
-        heading="Użytkownicy"
+        heading="Hall of fame"
         text="Zobacz aktywności wszystkich członków samorządu!"
-        icon={Users}
+        icon={Crown}
       />
       <Card>
         <CardHeader>
           <CardTitle>Wszyscy użytkownicy</CardTitle>
           <CardDescription>
-            Łącznie {users.length} użytkowników w systemie
+            Łącznie {usersWithStats.length} użytkowników w systemie
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <UsersTable users={usersWithStats} />
+          <UsersTable users={usersWithStats} termId={termId} />
         </CardContent>
       </Card>
     </div>
