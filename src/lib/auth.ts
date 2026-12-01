@@ -36,8 +36,7 @@ export const auth = betterAuth({
     },
   },
 
-  // Allow Better Auth to infer the request origin when no deployment URL is set.
-  baseURL: process.env.BETTER_AUTH_URL ?? undefined,
+  baseURL: process.env.BETTER_AUTH_URL ?? "http://localhost:3000",
 
   secret: process.env.BETTER_AUTH_SECRET ?? "change-this-in-production",
 });

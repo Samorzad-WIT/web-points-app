@@ -11,41 +11,30 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 
-interface Assignment {
+export interface HallOfFameAssignment {
   id: string;
-  points: number;
   notes: string | null;
   createdAt: Date;
-  user: {
-    id: string;
-    name: string | null;
-    email: string;
-  };
   activity: {
     id: string;
     name: string;
   };
-  assignedBy: {
-    id: string;
-    name: string | null;
-    email: string;
-  };
 }
 
 interface PointsTableProps {
-  assignments: Assignment[];
+  assignments: HallOfFameAssignment[];
 }
 
 export function PointsTable({ assignments }: PointsTableProps) {
-  const columns: ColumnDef<Assignment>[] = [
+  const columns: ColumnDef<HallOfFameAssignment>[] = [
     {
       id: "activity",
       accessorFn: (row) => row.activity.name,
-      header: () => <div className="text-center">Aktywność</div>,
+      header: "Aktywność",
       cell: ({ row }) => {
         const assignment = row.original;
         return (
-          <div className="flex flex-col text-center">
+          <div className="flex max-w-xs flex-col">
             <span className="font-medium">{assignment.activity.name}</span>
           </div>
         );
@@ -53,12 +42,12 @@ export function PointsTable({ assignments }: PointsTableProps) {
     },
     {
       id: "description",
-      accessorFn: (row) => row.assignedBy.name ?? row.assignedBy.email,
-      header: () => <div className="mx-auto text-center">Opis</div>,
+      accessorFn: (row) => row.notes ?? "",
+      header: "Opis",
       cell: ({ row }) => {
         const assignment = row.original;
         return (
-          <div className="mx-auto flex max-w-sm text-center">
+          <div className="flex max-w-lg">
             {assignment.notes === null || assignment.notes === "" ? null : (
               <Popover>
                 <PopoverTrigger
@@ -70,7 +59,7 @@ export function PointsTable({ assignments }: PointsTableProps) {
                 </PopoverTrigger>
                 <PopoverContent
                   align="start"
-                  className="max-h-64 overflow-y-auto break-words whitespace-pre-wrap"
+                  className="max-h-64 w-80 overflow-y-auto break-words whitespace-pre-wrap"
                 >
                   {assignment.notes}
                 </PopoverContent>
@@ -86,12 +75,19 @@ export function PointsTable({ assignments }: PointsTableProps) {
       cell: ({ row }) => {
         return (
           <div className="text-muted-foreground text-sm">
-            {format(row.getValue("createdAt"), "d MMM yyyy", { locale: pl })}
+            {format(row.original.createdAt, "d MMM yyyy", { locale: pl })}
           </div>
         );
       },
     },
   ];
 
-  return <DataTable columns={columns} data={assignments} />;
+  return (
+    <DataTable
+      columns={columns}
+      data={assignments}
+      searchKey="activity"
+      searchPlaceholder="Szukaj aktywności..."
+    />
+  );
 }
