@@ -12,69 +12,40 @@ import {
 } from "@/components/ui/card";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { resolveEffectiveTermId } from "@/lib/resolve-effective-term-id";
 
 import { UsersTable } from "./users-table";
 
 interface PageProps {
-  searchParams: Promise<{ termId?: string }>;
+  searchParams: Promise<{ termId?: string | string[] }>;
 }
 
 export default async function HallOfFamePage({ searchParams }: PageProps) {
   const { termId } = await searchParams;
-
-  const session = await auth.api.getSession({
-    headers: await headers(),
-  });
-
+  const session = await auth.api.getSession({ headers: await headers() });
   if (session === null) {
     redirect("/login");
   }
 
-  let effectiveTermId = termId;
-  if (effectiveTermId === undefined || effectiveTermId === "") {
-    const activeTerm = await prisma.term.findFirst({
-      where: { isActive: true },
-    });
-
-    if (activeTerm === null) {
-      const latestTerm = await prisma.term.findFirst({
-        orderBy: { startDate: "desc" },
-      });
-      effectiveTermId = latestTerm?.id;
-    } else {
-      effectiveTermId = activeTerm.id;
-    }
-  }
-
-  const termFilter =
-    effectiveTermId === undefined ? undefined : { termId: effectiveTermId };
-
-  const [usersData, activityCounts] = await Promise.all([
-    prisma.user.findMany({
-      select: {
-        id: true,
-        name: true,
-        image: true,
-        createdAt: true,
-      },
-    }),
-    prisma.pointAssignment.groupBy({
-      by: ["userId"],
-      where: termFilter,
-      _count: { id: true },
-    }),
-  ]);
-
-  const activityCountMap = new Map<string, number>();
-  for (const agg of activityCounts) {
-    activityCountMap.set(agg.userId, agg._count.id);
-  }
-
-  const usersWithStats = usersData
-    .map((user) => ({
-      ...user,
-      activityCount: activityCountMap.get(user.id) ?? 0,
-    }))
+  const effectiveTermId = await resolveEffectiveTermId(termId);
+  const activityCounts = await prisma.pointAssignment.groupBy({
+    by: ["userId"],
+    where:
+      effectiveTermId === undefined ? undefined : { termId: effectiveTermId },
+    _count: { id: true },
+  });
+  const users = await prisma.user.findMany({
+    where: {
+      banned: { not: true },
+      id: { in: activityCounts.map((aggregate) => aggregate.userId) },
+    },
+    select: { id: true, name: true, createdAt: true },
+  });
+  const counts = new Map(
+    activityCounts.map((item) => [item.userId, item._count.id]),
+  );
+  const usersWithStats = users
+    .map((user) => ({ ...user, activityCount: counts.get(user.id) ?? 0 }))
     .toSorted(
       (a, b) =>
         b.activityCount - a.activityCount || a.name.localeCompare(b.name, "pl"),
@@ -91,11 +62,11 @@ export default async function HallOfFamePage({ searchParams }: PageProps) {
         <CardHeader>
           <CardTitle>Wszyscy użytkownicy</CardTitle>
           <CardDescription>
-            Łącznie {usersWithStats.length} użytkowników w systemie
+            Łącznie {usersWithStats.length} użytkowników w rankingu
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <UsersTable users={usersWithStats} termId={termId} />
+          <UsersTable users={usersWithStats} termId={effectiveTermId} />
         </CardContent>
       </Card>
     </div>

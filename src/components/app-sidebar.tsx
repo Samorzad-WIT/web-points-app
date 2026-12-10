@@ -49,6 +49,7 @@ import { authClient, useSession } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 
 import Logo from "../../public/logo.svg";
+import { useTerm } from "./term-provider";
 
 const userNavItems = [
   { title: "Dashboard", url: "/dashboard", icon: Home },
@@ -104,7 +105,7 @@ export function AppSidebar({
   const router = useRouter();
   const { data: session } = useSession();
   const { setOpenMobile } = useSidebar();
-
+  const { selectedTerm } = useTerm();
   /* eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-member-access */
   const role = (session?.user as any)?.role as string | undefined;
   const isModerator = role === "moderator" || role === "admin";
@@ -154,7 +155,12 @@ export function AppSidebar({
                     }
                     render={
                       <Link
-                        href={item.url}
+                        href={
+                          item.url === "/dashboard/hall-of-fame" &&
+                          selectedTerm !== null
+                            ? `${item.url}?termId=${encodeURIComponent(selectedTerm.id)}`
+                            : item.url
+                        }
                         onClick={() => {
                           setOpenMobile(false);
                         }}

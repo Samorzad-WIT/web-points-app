@@ -14,12 +14,13 @@ import {
 } from "@/components/ui/card";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { resolveEffectiveTermId } from "@/lib/resolve-effective-term-id";
 
 import { PointsTable } from "./points-table";
 
 interface PageProps {
   params: Promise<{ userId: string }>;
-  searchParams: Promise<{ termId?: string }>;
+  searchParams: Promise<{ termId?: string | string[] }>;
 }
 
 export default async function UserDetailsPage({
@@ -27,58 +28,28 @@ export default async function UserDetailsPage({
   searchParams,
 }: PageProps) {
   const [{ userId }, { termId }] = await Promise.all([params, searchParams]);
-
-  const session = await auth.api.getSession({
-    headers: await headers(),
-  });
+  const session = await auth.api.getSession({ headers: await headers() });
 
   if (session === null) {
     redirect("/login");
   }
 
-  let effectiveTermId = termId;
-  if (effectiveTermId === undefined || effectiveTermId === "") {
-    const activeTerm = await prisma.term.findFirst({
-      where: { isActive: true },
-    });
-
-    if (activeTerm === null) {
-      const latestTerm = await prisma.term.findFirst({
-        orderBy: { startDate: "desc" },
-      });
-      effectiveTermId = latestTerm?.id;
-    } else {
-      effectiveTermId = activeTerm.id;
-    }
-  }
-
-  const termFilter =
-    effectiveTermId === undefined ? undefined : { termId: effectiveTermId };
-
+  const effectiveTermId = await resolveEffectiveTermId(termId);
   const [user, assignments] = await Promise.all([
-    prisma.user.findUnique({
-      where: { id: userId },
-      select: {
-        id: true,
-        name: true,
-      },
+    prisma.user.findFirst({
+      where: { id: userId, banned: { not: true } },
+      select: { id: true, name: true },
     }),
     prisma.pointAssignment.findMany({
       where: {
         userId,
-        ...termFilter,
+        ...(effectiveTermId === undefined ? {} : { termId: effectiveTermId }),
       },
       orderBy: { createdAt: "desc" },
       select: {
         id: true,
-        notes: true,
         createdAt: true,
-        activity: {
-          select: {
-            id: true,
-            name: true,
-          },
-        },
+        activity: { select: { name: true, description: true } },
       },
     }),
   ]);
@@ -89,9 +60,9 @@ export default async function UserDetailsPage({
 
   const displayName = user.name.trim() === "" ? "Użytkownik" : user.name;
   const backHref =
-    termId !== undefined && termId !== ""
-      ? `/dashboard/hall-of-fame?termId=${encodeURIComponent(termId)}`
-      : "/dashboard/hall-of-fame";
+    effectiveTermId === undefined
+      ? "/dashboard/hall-of-fame"
+      : `/dashboard/hall-of-fame?termId=${encodeURIComponent(effectiveTermId)}`;
 
   return (
     <div className="space-y-6">
@@ -108,7 +79,6 @@ export default async function UserDetailsPage({
           Powrót do Hall of fame
         </Link>
       </DashboardHeader>
-
       <Card>
         <CardHeader>
           <CardTitle>Historia aktywności</CardTitle>
@@ -118,7 +88,13 @@ export default async function UserDetailsPage({
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <PointsTable assignments={assignments} />
+          {assignments.length === 0 ? (
+            <p className="text-muted-foreground py-8 text-center">
+              Brak aktywności w wybranym semestrze.
+            </p>
+          ) : (
+            <PointsTable assignments={assignments} />
+          )}
         </CardContent>
       </Card>
     </div>
