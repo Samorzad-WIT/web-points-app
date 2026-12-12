@@ -6,6 +6,7 @@ import {
   ChartPie,
   ChevronDown,
   ClipboardList,
+  Crown,
   FileText,
   History,
   Home,
@@ -48,11 +49,13 @@ import { authClient, useSession } from "@/lib/auth-client";
 import { cn } from "@/lib/utils";
 
 import Logo from "../../public/logo.svg";
+import { useTerm } from "./term-provider";
 
 const userNavItems = [
   { title: "Dashboard", url: "/dashboard", icon: Home },
   { title: "Zgłoś punkty", url: "/dashboard/request", icon: Send },
   { title: "Moje zgłoszenia", url: "/dashboard/requests", icon: FileText },
+  { title: "Hall of fame", url: "/dashboard/hall-of-fame", icon: Crown },
   { title: "Historia punktów", url: "/dashboard/history", icon: History },
   { title: "Ranking", url: "/dashboard/ranking", icon: Trophy },
   { title: "Ustawienia", url: "/dashboard/settings", icon: Settings },
@@ -102,6 +105,7 @@ export function AppSidebar({
   const router = useRouter();
   const { data: session } = useSession();
   const { setOpenMobile } = useSidebar();
+  const { selectedTerm } = useTerm();
 
   /* eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-member-access */
   const role = (session?.user as any)?.role as string | undefined;
@@ -145,10 +149,19 @@ export function AppSidebar({
               {userNavItems.map((item) => (
                 <SidebarMenuItem key={item.title}>
                   <SidebarMenuButton
-                    isActive={pathname === item.url}
+                    isActive={
+                      pathname === item.url ||
+                      (item.url !== "/dashboard" &&
+                        pathname.startsWith(`${item.url}/`))
+                    }
                     render={
                       <Link
-                        href={item.url}
+                        href={
+                          item.url === "/dashboard/hall-of-fame" &&
+                          selectedTerm !== null
+                            ? `${item.url}?termId=${encodeURIComponent(selectedTerm.id)}`
+                            : item.url
+                        }
                         onClick={() => {
                           setOpenMobile(false);
                         }}
