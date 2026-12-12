@@ -60,13 +60,19 @@ export default async function HallOfFamePage({ searchParams }: PageProps) {
       />
       <Card>
         <CardHeader>
-          <CardTitle>Wszyscy użytkownicy</CardTitle>
+          <CardTitle>Aktywni użytkownicy</CardTitle>
           <CardDescription>
             Łącznie {usersWithStats.length} użytkowników w rankingu
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <UsersTable users={usersWithStats} termId={effectiveTermId} />
+          {usersWithStats.length === 0 ? (
+            <p className="text-muted-foreground py-8 text-center">
+              Brak aktywności w wybranym semestrze.
+            </p>
+          ) : (
+            <UsersTable users={usersWithStats} termId={effectiveTermId} />
+          )}
         </CardContent>
       </Card>
     </div>

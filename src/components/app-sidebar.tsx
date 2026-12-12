@@ -106,6 +106,7 @@ export function AppSidebar({
   const { data: session } = useSession();
   const { setOpenMobile } = useSidebar();
   const { selectedTerm } = useTerm();
+
   /* eslint-disable-next-line @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-member-access */
   const role = (session?.user as any)?.role as string | undefined;
   const isModerator = role === "moderator" || role === "admin";

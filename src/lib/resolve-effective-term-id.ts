@@ -8,7 +8,8 @@ export async function resolveEffectiveTermId(
     select: { id: true, isActive: true },
   });
 
-  const termId = typeof rawTermId === "string" ? rawTermId : undefined;
+  // Use the first repeated param, matching URLSearchParams.get() in TermSelector
+  const termId = Array.isArray(rawTermId) ? rawTermId[0] : rawTermId;
 
   return (
     terms.find((term) => term.id === termId)?.id ??

@@ -49,7 +49,6 @@ next-env.d.ts
 # ide & editors
 .idea/
 .vscode/
-
 *.swp
 *.swo
 
