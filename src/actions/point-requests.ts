@@ -7,6 +7,26 @@ import { getActiveTerm } from "@/actions/terms";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
+const MAX_NOTES_LENGTH = 500;
+const MAX_LINE_LENGTH = 200;
+const MAX_REJECTION_COMMENT_LENGTH = 400;
+
+function validateNotesLength(notes: string): string | null {
+  if (notes.length > MAX_NOTES_LENGTH) {
+    return `Opis nie może przekraczać ${String(MAX_NOTES_LENGTH)} znaków`;
+  }
+
+  const hasTooLongLine = notes
+    .split("\n")
+    .some((line) => line.length > MAX_LINE_LENGTH);
+
+  if (hasTooLongLine) {
+    return `Pojedyncza linia w opisie nie może przekraczać ${String(MAX_LINE_LENGTH)} znaków`;
+  }
+
+  return null;
+}
+
 export async function createPointRequest(data: {
   activityId: string;
   points: number;
@@ -18,6 +38,13 @@ export async function createPointRequest(data: {
 
   if (session === null) {
     return { error: "Musisz być zalogowany" };
+  }
+
+  if (data.notes !== undefined) {
+    const notesError = validateNotesLength(data.notes);
+    if (notesError !== null) {
+      return { error: notesError };
+    }
   }
 
   const { term: activeTerm } = await getActiveTerm();
@@ -191,6 +218,15 @@ export async function rejectPointRequest(
   const role = session.user.role ?? "user";
   if (role !== "moderator" && role !== "admin") {
     return { error: "Brak uprawnień" };
+  }
+
+  if (
+    rejectionComment !== undefined &&
+    rejectionComment.length > MAX_REJECTION_COMMENT_LENGTH
+  ) {
+    return {
+      error: `Powód odrzucenia nie może przekraczać ${String(MAX_REJECTION_COMMENT_LENGTH)} znaków`,
+    };
   }
 
   const request = await prisma.pointRequest.findUnique({

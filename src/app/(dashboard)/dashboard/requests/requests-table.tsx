@@ -108,7 +108,10 @@ export function RequestsTable({ requests }: { requests: RequestItem[] }) {
               <TableCell>{request.term.name}</TableCell>
               <TableCell>{getStatusBadge(request.status)}</TableCell>
               <TableCell>
-                {request.status === "REJECTED" && request.rejectionComment ? (
+                {request.status === "REJECTED" &&
+                request.rejectionComment !== undefined &&
+                request.rejectionComment !== null &&
+                request.rejectionComment !== "" ? (
                   <Button
                     variant="link"
                     className="h-auto p-0 text-red-400 hover:underline"
@@ -142,7 +145,13 @@ export function RequestsTable({ requests }: { requests: RequestItem[] }) {
             {selectedComment}
           </div>
           <DialogFooter>
-            <Button onClick={() => setIsModalOpen(false)}>Zamknij</Button>
+            <Button
+              onClick={() => {
+                setIsModalOpen(false);
+              }}
+            >
+              Zamknij
+            </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

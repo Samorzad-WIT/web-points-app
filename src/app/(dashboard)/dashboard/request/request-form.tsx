@@ -43,12 +43,6 @@ function SubmitButton() {
 }
 
 export function RequestForm({ activities }: { activities: Activity[] }) {
-  const [isMounted, setIsMounted] = useState(false);
-
-  useEffect(() => {
-    setIsMounted(true);
-  }, []);
-
   const router = useRouter();
   const [activityId, setActivityId] = useState<string | null>(null);
   const [activityQuery, setActivityQuery] = useState("");
@@ -134,10 +128,6 @@ export function RequestForm({ activities }: { activities: Activity[] }) {
       });
     });
   };
-
-  if (!isMounted) {
-    return null;
-  }
 
   if (isHistoricView) {
     return (

@@ -82,9 +82,8 @@ export function RequestsQueue({ requests, currentUserId }: RequestsQueueProps) {
       if (result.error === undefined) {
         toast.success("Zgłoszenie zostało odrzucone");
         setRejectNotes((previous) => {
-          const copy = { ...previous };
-          delete copy[requestId];
-          return copy;
+          const { [requestId]: _removed, ...rest } = previous;
+          return rest;
         });
         router.refresh();
       } else {
