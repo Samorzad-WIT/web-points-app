@@ -40,8 +40,14 @@ export async function createPointRequest(data: {
     return { error: "Musisz być zalogowany" };
   }
 
-  if (data.notes !== undefined) {
-    const notesError = validateNotesLength(data.notes);
+  const trimmedNotes = data.notes?.trim();
+  const normalizedNotes =
+    trimmedNotes !== undefined && trimmedNotes !== ""
+      ? trimmedNotes
+      : undefined;
+
+  if (normalizedNotes !== undefined) {
+    const notesError = validateNotesLength(normalizedNotes);
     if (notesError !== null) {
       return { error: notesError };
     }
@@ -87,7 +93,7 @@ export async function createPointRequest(data: {
       activityId: data.activityId,
       termId: activeTerm.id,
       points: data.points,
-      notes: data.notes ?? null,
+      notes: normalizedNotes ?? null,
     },
   });
 
@@ -205,7 +211,7 @@ export async function approvePointRequest(
 
 export async function rejectPointRequest(
   requestId: string,
-  rejectionComment?: string,
+  reviewNote?: string,
 ) {
   const session = await auth.api.getSession({
     headers: await headers(),
@@ -220,9 +226,13 @@ export async function rejectPointRequest(
     return { error: "Brak uprawnień" };
   }
 
+  const trimmedNote = reviewNote?.trim();
+  const normalizedNote =
+    trimmedNote !== undefined && trimmedNote !== "" ? trimmedNote : undefined;
+
   if (
-    rejectionComment !== undefined &&
-    rejectionComment.length > MAX_REJECTION_COMMENT_LENGTH
+    normalizedNote !== undefined &&
+    normalizedNote.length > MAX_REJECTION_COMMENT_LENGTH
   ) {
     return {
       error: `Powód odrzucenia nie może przekraczać ${String(MAX_REJECTION_COMMENT_LENGTH)} znaków`,
@@ -246,7 +256,7 @@ export async function rejectPointRequest(
     data: {
       status: "REJECTED",
       reviewedById: session.user.id,
-      rejectionComment: rejectionComment ?? null,
+      reviewNote: normalizedNote ?? null,
     },
   });
 

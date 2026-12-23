@@ -75,7 +75,7 @@ export function RequestsQueue({ requests, currentUserId }: RequestsQueueProps) {
   };
 
   const handleReject = (requestId: string) => {
-    const note = rejectNotes[requestId] ?? "";
+    const note = (rejectNotes[requestId] ?? "").trim();
 
     startTransition(async () => {
       const result = await rejectPointRequest(requestId, note || undefined);
@@ -226,12 +226,14 @@ export function RequestsQueue({ requests, currentUserId }: RequestsQueueProps) {
                       </DialogDescription>
                     </DialogHeader>
                     <div className="space-y-2">
-                      <Label htmlFor="reject-note">Powód odrzucenia</Label>
+                      <Label htmlFor={`reject-note-${request.id}`}>
+                        Powód odrzucenia
+                      </Label>
                       <Textarea
-                        id="reject-note"
+                        id={`reject-note-${request.id}`}
                         placeholder="Powód odrzucenia (opcjonalnie)"
                         maxLength={400}
-                        className="break-all"
+                        className="[overflow-wrap:anywhere] break-words"
                         value={rejectNotes[request.id] ?? ""}
                         onChange={(event_) => {
                           const value = event_.target.value;

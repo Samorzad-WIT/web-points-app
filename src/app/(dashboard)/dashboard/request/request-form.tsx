@@ -25,6 +25,9 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import type { Activity } from "@/generated/prisma/client";
 
+const MAX_NOTES_LENGTH = 500;
+const MAX_LINE_LENGTH = 200;
+
 function SubmitButton() {
   const { pending } = useFormStatus();
 
@@ -120,11 +123,22 @@ export function RequestForm({ activities }: { activities: Activity[] }) {
       pointsNumber = p;
     }
 
+    const trimmedNotes = notes.trim();
+    if (
+      trimmedNotes !== "" &&
+      trimmedNotes.split("\n").some((line) => line.length > MAX_LINE_LENGTH)
+    ) {
+      toast.error(
+        `Pojedyncza linia w opisie nie może przekraczać ${String(MAX_LINE_LENGTH)} znaków`,
+      );
+      return;
+    }
+
     startTransition(() => {
       formAction({
         activityId,
         points: pointsNumber,
-        notes,
+        notes: trimmedNotes,
       });
     });
   };
@@ -255,40 +269,28 @@ export function RequestForm({ activities }: { activities: Activity[] }) {
           <Textarea
             id="notes"
             placeholder="Opisz dlaczego zasługujesz na te punkty..."
-            maxLength={500}
-            className="w-full resize-y break-all whitespace-pre-wrap"
-            style={{
-              wordBreak: "break-all",
-              overflowWrap: "anywhere",
-            }}
+            maxLength={MAX_NOTES_LENGTH}
+            className="w-full resize-y [overflow-wrap:anywhere] break-words whitespace-pre-wrap"
             value={notes}
             onChange={(event) => {
-              let value = event.target.value;
-
-              const rawLines = value.split("\n");
-              const processedLines = rawLines.map((line) => {
-                if (line.length > 200) {
-                  return (
-                    line.match(/.{1,200}/g)?.join("\n") ?? line.slice(0, 200)
-                  );
-                }
-                return line;
-              });
-
-              value = processedLines.join("\n");
-
-              if (value.length > 500) {
-                value = value.slice(0, 500);
-              }
-
-              setNotes(value);
+              setNotes(event.target.value);
             }}
             disabled={isPending}
             rows={3}
           />
         </div>
-        <div className="text-muted-foreground text-right text-xs">
-          {notes.length}/500
+        <div className="flex items-center justify-between gap-2 text-xs">
+          {notes.split("\n").some((line) => line.length > MAX_LINE_LENGTH) ? (
+            <span className="text-destructive">
+              Pojedyncza linia w opisie nie może przekraczać {MAX_LINE_LENGTH}{" "}
+              znaków
+            </span>
+          ) : (
+            <span />
+          )}
+          <span className="text-muted-foreground ml-auto">
+            {notes.length}/{MAX_NOTES_LENGTH}
+          </span>
         </div>
       </div>
 

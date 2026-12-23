@@ -49,7 +49,7 @@ interface RequestItem {
   points: number;
   notes: string | null;
   status: string;
-  rejectionComment?: string | null;
+  reviewNote?: string | null;
   createdAt: string | Date;
   activity: {
     name: string;
@@ -109,14 +109,14 @@ export function RequestsTable({ requests }: { requests: RequestItem[] }) {
               <TableCell>{getStatusBadge(request.status)}</TableCell>
               <TableCell>
                 {request.status === "REJECTED" &&
-                request.rejectionComment !== undefined &&
-                request.rejectionComment !== null &&
-                request.rejectionComment !== "" ? (
+                request.reviewNote !== undefined &&
+                request.reviewNote !== null &&
+                request.reviewNote.trim() !== "" ? (
                   <Button
                     variant="link"
                     className="h-auto p-0 text-red-400 hover:underline"
                     onClick={() => {
-                      setSelectedComment(request.rejectionComment ?? null);
+                      setSelectedComment(request.reviewNote ?? null);
                       setIsModalOpen(true);
                     }}
                   >
@@ -137,11 +137,11 @@ export function RequestsTable({ requests }: { requests: RequestItem[] }) {
       </Table>
 
       <Dialog open={isModalOpen} onOpenChange={setIsModalOpen}>
-        <DialogContent className="max-w-md break-all whitespace-pre-wrap">
+        <DialogContent className="max-w-md [overflow-wrap:anywhere] break-words whitespace-pre-wrap">
           <DialogHeader>
             <DialogTitle>Powód odrzucenia zgłoszenia</DialogTitle>
           </DialogHeader>
-          <div className="text-foreground py-4 text-sm break-all whitespace-pre-wrap">
+          <div className="text-foreground py-4 text-sm [overflow-wrap:anywhere] break-words whitespace-pre-wrap">
             {selectedComment}
           </div>
           <DialogFooter>
