@@ -73,7 +73,7 @@ export default async function ModeratorUsersPage() {
           <UsersTable
             users={users}
             currentUserId={session.user.id}
-            currentUserRole={role as import("@/types").Role}
+            currentUserRole={role}
             readonly
           />
         </CardContent>

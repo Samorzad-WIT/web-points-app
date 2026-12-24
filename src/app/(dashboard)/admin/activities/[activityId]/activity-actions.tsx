@@ -282,7 +282,7 @@ function EditActivityDialog({
                   value={field.state.value}
                   onValueChange={(value) => {
                     if (value) {
-                      const newType = value as ActivityType;
+                      const newType = value;
                       field.handleChange(newType);
                       setActivityType(newType);
                     }

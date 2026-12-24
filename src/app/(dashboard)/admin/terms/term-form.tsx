@@ -41,7 +41,7 @@ export function TermForm({ term }: TermFormProps) {
     term?.endDate === undefined ? undefined : new Date(term.endDate),
   );
 
-  const handleSubmit = (event_: React.FormEvent) => {
+  const handleSubmit = (event_: React.SubmitEvent) => {
     event_.preventDefault();
 
     if (name.trim() === "") {
