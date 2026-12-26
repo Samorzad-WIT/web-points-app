@@ -54,7 +54,7 @@ export default async function UserDetailsPage({ params }: PageProps) {
         <UserActions
           user={user}
           currentUserId={session.user.id}
-          currentUserRole={session.user.role as import("@/types").Role}
+          currentUserRole={session.user.role}
         />
       </div>
 

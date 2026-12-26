@@ -142,8 +142,7 @@ function ChartTooltipContent({
     const key = String(labelKey ?? item.dataKey ?? item.name ?? "value");
     const itemConfig = getPayloadConfigFromPayload(config, item, key);
     const configLabel = config[label as string] as
-      | { label?: React.ReactNode }
-      | undefined;
+      { label?: React.ReactNode } | undefined;
     const value =
       labelKey === undefined && typeof label === "string"
         ? (configLabel?.label ?? label)
@@ -193,8 +192,7 @@ function ChartTooltipContent({
             const key = `${nameKey ?? item.name ?? item.dataKey ?? "value"}`;
             const itemConfig = getPayloadConfigFromPayload(config, item, key);
             const payloadData = item.payload as
-              | Record<string, unknown>
-              | undefined;
+              Record<string, unknown> | undefined;
             const indicatorColor =
               color ?? (payloadData?.fill as string | undefined) ?? item.color;
 
@@ -348,15 +346,13 @@ function getPayloadConfigFromPayload(
     key in payload &&
     typeof payload[key as keyof typeof payload] === "string"
   ) {
-    configLabelKey = payload[key as keyof typeof payload] as string;
+    configLabelKey = payload[key as keyof typeof payload];
   } else if (
     payloadPayload !== undefined &&
     key in payloadPayload &&
     typeof payloadPayload[key as keyof typeof payloadPayload] === "string"
   ) {
-    configLabelKey = payloadPayload[
-      key as keyof typeof payloadPayload
-    ] as string;
+    configLabelKey = payloadPayload[key as keyof typeof payloadPayload];
   }
 
   return configLabelKey in config ? config[configLabelKey] : config[key];

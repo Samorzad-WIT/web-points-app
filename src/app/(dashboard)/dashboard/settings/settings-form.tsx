@@ -40,7 +40,7 @@ const passwordSchema = z
     confirmPassword: z.string().min(6, "Potwierdź hasło"),
   })
   .refine((data) => data.newPassword === data.confirmPassword, {
-    message: "Hasła muszą być identyczne",
+    error: "Hasła muszą być identyczne",
     path: ["confirmPassword"],
   });
 
