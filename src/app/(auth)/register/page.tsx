@@ -35,7 +35,7 @@ const registerSchema = z
     confirmPassword: z.string(),
   })
   .refine((data) => data.password === data.confirmPassword, {
-    message: "Hasła muszą być identyczne",
+    error: "Hasła muszą być identyczne",
     path: ["confirmPassword"],
   });
 

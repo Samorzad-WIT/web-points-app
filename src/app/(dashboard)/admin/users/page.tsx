@@ -44,7 +44,7 @@ export default async function UsersPage() {
           <UsersTable
             users={users}
             currentUserId={session.user.id}
-            currentUserRole={session.user.role as import("@/types").Role}
+            currentUserRole={session.user.role}
           />
         </CardContent>
       </Card>
